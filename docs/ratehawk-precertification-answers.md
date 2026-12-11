@@ -153,8 +153,13 @@ from 63.185.27.197"):**
   `/_health`) and `44-233-146-154.sslip.io`, whose VPN tunnel leaves from
   **66.94.120.165**, not 63.185.27.197. The nightly dump job uses the
   44.233 relay. Which relay production Vercel uses (`RATEHAWK_PROXY_URL`)
-  must be confirmed, and the IP given to RateHawk must be the one every
-  production call actually leaves from.
+  is not confirmed (Ray can't confirm, 2026-12-11).
+- Both IPs were whitelisted by RateHawk for production keys 11492 and 16066
+  (ticket APIR-55803, 2026-09-04). 63.185.27.197 is the original AWS relay,
+  whose AWS account was never found. The VPN relay that replaced it
+  (Sept 2026) leaves from 66.94.120.165. So the reply to point 2 should
+  probably name **66.94.120.165** as the address production calls leave
+  from. Confirm `RATEHAWK_PROXY_URL` first.
 
 ## 8. Fresh scenario run (2026-09-28, sandbox key 973)
 
