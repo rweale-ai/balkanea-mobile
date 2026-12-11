@@ -1,9 +1,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import {
-  View, Text, ScrollView, Image, TouchableOpacity,
-  StyleSheet, SafeAreaView, Share, Platform, NativeSyntheticEvent, NativeScrollEvent, Dimensions,
-  ActivityIndicator,
+  View, Text, ScrollView, Image, TouchableOpacity, StyleSheet, Share, Platform, NativeSyntheticEvent, NativeScrollEvent, Dimensions, ActivityIndicator,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'

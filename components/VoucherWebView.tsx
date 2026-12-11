@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import {
-  Modal, View, Text, TouchableOpacity, StyleSheet,
-  ActivityIndicator, SafeAreaView, Platform,
+  Modal, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { WebView } from 'react-native-webview'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors, Spacing, Typography } from '../constants/theme'
