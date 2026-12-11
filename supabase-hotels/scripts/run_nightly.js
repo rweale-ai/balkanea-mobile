@@ -1,4 +1,4 @@
-// Nightly refresh of balkanea_hotels_poc_v2 from RateHawk production:
+﻿// Nightly refresh of balkanea_hotels_poc_v2 from RateHawk production:
 //   1. hotel delta  -- run_incremental_with_tracking.js (skips itself if
 //      RateHawk hasn't published a new incremental file since the last run)
 //   2. ratings      -- import_hotel_ratings.js, all languages
@@ -34,12 +34,12 @@ function log(line) {
   fs.writeSync(logFd, `[${new Date().toISOString()}] ${line}\n`);
 }
 
-function runStep(name, script, args) {
+function runStep(name, script, args, command = process.execPath) {
   return new Promise((resolve) => {
     const started = new Date();
     let note = '';
     log(`=== ${name}: starting ===`);
-    const child = spawn(process.execPath, [path.join(__dirname, script), ...args], { cwd: ROOT });
+    const child = spawn(command, [path.join(__dirname, script), ...args], { cwd: ROOT });
 
     for (const [stream, prefix] of [[child.stdout, ''], [child.stderr, 'STDERR: ']]) {
       let buf = '';
@@ -73,7 +73,13 @@ function runStep(name, script, args) {
   log(`Nightly refresh run ${runStamp}`);
   const deltaCode = await runStep('hotel_delta', 'run_incremental_with_tracking.js', []);
   const ratingsCode = await runStep('ratings', 'import_hotel_ratings.js', []);
-  log(`Done. hotel_delta exit ${deltaCode}, ratings exit ${ratingsCode}`);
+  // 3. sandbox content -- RateHawk's sandbox dump (hotel/info/dump/) on the
+  //    mobile app's sandbox key 973 into sandbox.hotels/sandbox.rooms, daily
+  //    (RateHawk certification feedback 2026-12-11: static data must be
+  //    refreshed from the dump on the integration's own key; the app's room
+  //    photos are matched against sandbox.rooms by rg_ext). Small: ~742 hotels.
+  const sandboxCode = await runStep('sandbox_content', 'import_sandbox_hotels.py', [], 'C:\\Python314\\python.exe');
+  log(`Done. hotel_delta exit ${deltaCode}, ratings exit ${ratingsCode}, sandbox_content exit ${sandboxCode}`);
   fs.closeSync(logFd);
-  process.exit(deltaCode === 0 && ratingsCode === 0 ? 0 : 1);
+  process.exit(deltaCode === 0 && ratingsCode === 0 && sandboxCode === 0 ? 0 : 1);
 })();
