@@ -144,7 +144,8 @@ from 63.185.27.197"):**
 - Sandbox calls go directly from Vercel (dynamic IPs, plus 71.120.186.208
   for scripts). Only production goes through the relay. RateHawk read this
   correctly.
-- In production, `/hotel/order/info/` and `/hotel/order/cancel/` are **not
+- In production, `/hotel/order/info/`, `/hotel/order/cancel/` and
+  `/hotel/info/` (the hotel's important information, added 2026-12-11) are **not
   on the relay's allowlist** (`Chat/infra/vpn-relay/relay.js`
   `ALLOWED_PATHS`), so they would be refused. Voucher and invoice downloads
   (`getDocumentPdf`) are hardwired to the sandbox host and bypass the relay
