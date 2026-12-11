@@ -111,11 +111,17 @@ ask for more at launch (Ray). The table above was our estimate.
   (`import_sandbox_hotels.py`). The nightly job (`run_nightly.js`, Windows
   Task Scheduler on Ray's PC, 03:30 Skopje) **stopped on 2026-10-27**: its
   script lived only on branch `feature/node-hotel-dump-import`, and the job
-  failed once the working folder moved to another branch. Fixed 2026-12-11:
-  the job runs from its own worktree (`Mobile-hotel-refresh`), and a third
-  step refreshes the sandbox content daily from `hotel/info/dump/` on key
-  973. On the mobile production key the same daily incremental runs on that
-  key once it is issued. The permanent server-side job is Hristijan's.
+  failed once the working folder moved to another branch. Restarted
+  2026-12-11 (first run in progress, not yet confirmed): the job runs from
+  its own worktree (`Mobile-hotel-refresh`), and a third step refreshes the
+  sandbox content daily from `hotel/info/dump/` on key 973 (a manual run on
+  2026-12-11 succeeded: 742 hotels, 2,737 room groups; RateHawk's sandbox
+  dump is dated 2026-09-08). Last loads: production 2026-10-27, sandbox
+  2026-08-26 then 2026-12-11. The incremental dump only carries the previous
+  day's changes, so the production DB needs one full reload to catch up on
+  2026-10-27 to 2026-12-11. When the mobile production key is issued, the
+  job must switch to that key (it uses the website's key today) and leave
+  from the whitelisted IP. The permanent server-side job is Hristijan's.
 - **Regions:** resolved live with `search/multicomplete/` (production); a
   `region_names` lookup table serves typeahead **[code]**.
 - **Room static data:** room images/amenities matched to each rate's room
@@ -132,6 +138,23 @@ ask for more at launch (Ray). The table above was our estimate.
 Not needed for the sandbox. Production calls go through the static-IP relay
 (`RATEHAWK_PROXY_URL`) **[code]** — relay health must be confirmed before
 production testing **[DECISION/ops]**.
+
+**Gaps found 2026-12-11 (RateHawk feedback point 2, "every call must leave
+from 63.185.27.197"):**
+- Sandbox calls go directly from Vercel (dynamic IPs, plus 71.120.186.208
+  for scripts). Only production goes through the relay. RateHawk read this
+  correctly.
+- In production, `/hotel/order/info/` and `/hotel/order/cancel/` are **not
+  on the relay's allowlist** (`Chat/infra/vpn-relay/relay.js`
+  `ALLOWED_PATHS`), so they would be refused. Voucher and invoice downloads
+  (`getDocumentPdf`) are hardwired to the sandbox host and bypass the relay
+  (GET + binary PDF, which the relay can't forward yet).
+- Two relays answer today: `63-185-27-197.sslip.io` (requires auth on
+  `/_health`) and `44-233-146-154.sslip.io`, whose VPN tunnel leaves from
+  **66.94.120.165**, not 63.185.27.197. The nightly dump job uses the
+  44.233 relay. Which relay production Vercel uses (`RATEHAWK_PROXY_URL`)
+  must be confirmed, and the IP given to RateHawk must be the one every
+  production call actually leaves from.
 
 ## 8. Fresh scenario run (2026-09-28, sandbox key 973)
 
@@ -241,7 +264,7 @@ RateHawk returns `ok`.
 | `3ds` | Final failure: void the hold | Same as `block` |
 | `soldout` | Final failure: void the hold | Same as `block` (verified with test case 6) |
 | `provider` | Final failure: void the hold | Same as `block` |
-| `book_limit` | Final failure: void the hold | Same as `block`. In the 2026-11-17 sandbox run it arrived 184 s after the successful `/booking/finish/`, inside the app's 225 s poll. Requested production cut-off: **180 s** from the successful `/booking/finish/` response (Ray, 2026-12-11). If the app is closed, the background job (note B) voids the hold |
+| `book_limit` | Final failure: void the hold | Same as `block`. In the 2026-11-17 sandbox run it arrived 184 s after the successful `/booking/finish/`, inside the app's 225 s poll. Proposed production cut-off: **180 s** from the successful `/booking/finish/` response (recommendation 2026-12-11, **awaiting Ray's OK**). If the app is closed, the background job (note B) voids the hold |
 | `not_allowed` | Final failure: void the hold | Same as `block` |
 | `booking_finish_did_not_succeed` | Final failure: void the hold | Same as `block` |
 
