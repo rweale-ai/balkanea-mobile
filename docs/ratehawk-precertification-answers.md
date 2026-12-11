@@ -25,7 +25,7 @@ residency (see §4).
 |---|---|---|
 | Search | Asks Nea / searches a destination (sandbox: Los Angeles, Paris, Dubai) | `search/serp/hotels/` with the destination's hotel ids **[code]** (production path for the website: `search/multicomplete/` + `search/serp/region/`) |
 | Hotel page / rooms | Opens a hotel, sees rooms | `search/hp/` with the real per-room guests (children with ages) **[code]** |
-| Hold | Opens the booking screen for a room | `hotel/prebook/` (no `price_increase_percent`) **[code]** |
+| Hold | Opens the booking screen for a room | `hotel/prebook/` with `price_increase_percent: 20` (see §4; the website sends none) **[code]** |
 | Create order | Taps Pay | `hotel/order/booking/form/` **[code]** |
 | Payment | Pays by card (Bankart, Balkanea as merchant) | — (Balkanea's gateway) |
 | Confirm | After payment succeeds | `hotel/order/booking/finish/` with one `rooms[]` entry per room, then polls `hotel/order/booking/finish/status/` **[code]** |
@@ -48,6 +48,12 @@ keep enough prepaid balance with RateHawk for production bookings.
   charge. The price is fixed from the hold through payment. So scenario 4
   (Rosa Bell +10%) applies — verified 2026-09-29: quote EUR 211 → locked
   231.99, `price_changed: true`. The website sends no percentage (unchanged).
+  The seven submitted test orders were made by a script
+  (`Chat/scripts/test-ratehawk-scenarios.js`), which sends 0 (10 for Rosa
+  Bell) and calls `booking/form/` straight after prebook. In the app,
+  prebook (20%) runs when the guest opens the booking screen and
+  `booking/form/` when they tap Pay; the app's own bookings on 2026-11-13
+  and 2026-11-17 (§12a) show this (RateHawk feedback point 7).
 - **Prebook timeout:** within ETG's 60 s. We allow **55 s** in every
   environment (sandbox measured 8–39 s) **[code]**.
 - **Multiroom:** supported, several rooms in ONE rate/`book_hash` (same
@@ -55,10 +61,15 @@ keep enough prepaid balance with RateHawk for production bookings.
 - **Children:** supported with ages; the app asks ages before pricing **[code]**.
 - **Residency:** the guest's country from the app's country selector,
   **default `mk`** **[code; Ray 2026-09-29]**, sent on search, room rates and
-  Nea's searches (the book_hash is bound to it). The Uzbekistan/Monaco
+  Nea's searches (the book_hash is bound to it). The selector is the flag
+  button at the top of the home screen; picking a country also sets the
+  app language. The guest can change it at any time before searching
+  (RateHawk feedback point 8). The Uzbekistan/Monaco
   certification cases are run by script (the app's country list is the
   Balkans + a few markets).
-- **Search timeouts:** 12 s per RateHawk call (sandbox order steps 45–55 s) **[code]**.
+- **Search timeouts:** **20 s** for `search/serp/region/`, `search/serp/hotels/`
+  and `search/hp/` (raised from 12 s on 2026-12-11, RateHawk recommends
+  14–30 s, feedback point 12); order steps 45–55 s **[code]**.
 - **Final price field:** `payment_options.payment_types[0].show_amount` **[code]**.
 - **Commission:** **Balkanea's side** (Ray, 2026-11-16). We take RateHawk's
   price and add Balkanea's own markup (5%, `Chat/lib/pricing.js`) **[code]**.
@@ -81,6 +92,11 @@ keep enough prepaid balance with RateHawk for production bookings.
 For reference, sandbox limits seen on the
 key: order endpoints 30 per 60 s; dumps 100 per day; content 30 per 60 s.
 
+**Update 2026-12-11 (RateHawk feedback point 3):** we accept RateHawk's
+standard live-key limits (per minute: 150 `/search/serp/hotels/`, 10
+`/search/hp/`, 10 `/search/serp/region/`, 30 `/hotel/prebook/`) and do not
+ask for more at launch (Ray). The table above was our estimate.
+
 ## 6. Static data
 - **Sync method:** `hotel/info/dump/` for the initial load plus
   `hotel/info/incremental_dump/` for updates
@@ -88,10 +104,27 @@ key: order endpoints 30 per 60 s; dumps 100 per day; content 30 per 60 s.
   update frequency **daily** (incremental dump; full dump when needed) (Ray,
   2026-11-16). Production DB: ~3.48M hotels / 18.5M
   rooms (balkanea_hotels_poc_v2); sandbox: 742 hotels.
+- **Which key (corrected 2026-12-11, RateHawk feedback point 5):** the
+  production DB was loaded and refreshed with the **website's production
+  key** through the relay, not the app's sandbox key 973. The sandbox DB
+  (sandbox.hotels/sandbox.rooms) was loaded once on 2026-08-26 with key 973
+  (`import_sandbox_hotels.py`). The nightly job (`run_nightly.js`, Windows
+  Task Scheduler on Ray's PC, 03:30 Skopje) **stopped on 2026-10-27**: its
+  script lived only on branch `feature/node-hotel-dump-import`, and the job
+  failed once the working folder moved to another branch. Fixed 2026-12-11:
+  the job runs from its own worktree (`Mobile-hotel-refresh`), and a third
+  step refreshes the sandbox content daily from `hotel/info/dump/` on key
+  973. On the mobile production key the same daily incremental runs on that
+  key once it is issued. The permanent server-side job is Hristijan's.
 - **Regions:** resolved live with `search/multicomplete/` (production); a
   `region_names` lookup table serves typeahead **[code]**.
-- **Room static data:** room images/amenities matched by `room_name`
-  (normalized) **[code]**.
+- **Room static data:** room images/amenities matched to each rate's room
+  group by **all fields of `rg_ext`** (class, quality, sex, bathroom,
+  bedding, family, capacity, club, bedrooms, balcony, view, floor), from the
+  sandbox dump's room groups for sandbox searches and the production dump's
+  for production (Chat `api/hotel-rooms.js`, 2026-12-11, RateHawk feedback
+  point 6). Was: normalized `room_name`. Rates with no matching group show no
+  photos rather than another room's.
 - **Reviews:** `hotel/reviews/dump/` (sandbox: 36 rated hotels, 26 reviews),
   shown as the guest rating and review count **[code]**.
 
@@ -208,7 +241,7 @@ RateHawk returns `ok`.
 | `3ds` | Final failure: void the hold | Same as `block` |
 | `soldout` | Final failure: void the hold | Same as `block` (verified with test case 6) |
 | `provider` | Final failure: void the hold | Same as `block` |
-| `book_limit` | Final failure: void the hold | Same as `block`. In the sandbox this arrives after about 15 minutes, past the app's 225 s poll; the background job (note B) voids the hold then |
+| `book_limit` | Final failure: void the hold | Same as `block`. In the 2026-11-17 sandbox run it arrived 184 s after the successful `/booking/finish/`, inside the app's 225 s poll. Requested production cut-off: **180 s** from the successful `/booking/finish/` response (Ray, 2026-12-11). If the app is closed, the background job (note B) voids the hold |
 | `not_allowed` | Final failure: void the hold | Same as `block` |
 | `booking_finish_did_not_succeed` | Final failure: void the hold | Same as `block` |
 
@@ -238,12 +271,17 @@ payment link or cancel the order.
 
 ## 12. Post-booking
 
-- **`/order/info/`:** integrated, but **not** used in the booking flow
-  **[code]**. It is used only by the ops dashboard's on-demand "RateHawk
-  sync" (`Chat/api/admin-bookings.js`, action `ratehawk_sync`) to compare
-  our bookings with RateHawk's records (status, cancellation, amount).
-  It runs on demand, after booking, and no minimum delay is enforced because
-  it is only run by hand.
+- **`/order/info/`:** called once per confirmed booking by the background
+  job (`Chat/api/settle-holds.js`, every minute), **at least 6 minutes after
+  payment and only after RateHawk returned `ok`** (the booking is captured
+  only then). It confirms the final status and saves RateHawk's order id
+  (2026-12-11, RateHawk feedback point 11; before this it ran only when the
+  job itself captured a hold). The ops dashboard's on-demand "RateHawk sync"
+  (`Chat/api/admin-bookings.js`, action `ratehawk_sync`) also uses it.
+- **`user.phone` on `/booking/finish/`:** the fixed corporate number
+  **+389 70 383 767** (Balkanea's support line), the same on every booking,
+  never the guest's (2026-12-11, RateHawk feedback point 10). The script's
+  12124567899 was a test value. `user.email`: admin@balkanea.com.
 - **Documents:** voucher and invoice from
   `order/document/voucher/download/` and `order/document/info_invoice/download/`,
   retried for about 35 s after confirmation (they generate asynchronously),
