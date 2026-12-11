@@ -1,9 +1,14 @@
 import { Tabs } from 'expo-router'
 import { View, StyleSheet } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors, Shadows, Spacing } from '../../constants/theme'
 
 export default function TabLayout() {
+  // Android draws edge-to-edge (SDK 56): without the bottom inset the tab bar
+  // sits under the system navigation bar (tester feedback, Xiaomi, 2026-12-11).
+  // Same on iOS for the home indicator.
+  const insets = useSafeAreaInsets()
   return (
     <Tabs
       screenOptions={{
@@ -11,7 +16,8 @@ export default function TabLayout() {
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textLight,
         tabBarLabelStyle: styles.label,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [styles.tabBar, { height: 64 + insets.bottom, paddingBottom: Spacing.sm + insets.bottom }],
+        tabBarHideOnKeyboard: true,
         tabBarItemStyle: styles.tabItem,
       }}
     >

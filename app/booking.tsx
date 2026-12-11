@@ -1,9 +1,8 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect, forwardRef, useImperativeHandle } from 'react'
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  SafeAreaView, TextInput, Alert, Platform, Image, KeyboardAvoidingView, Keyboard,
-  ActivityIndicator, Animated,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, Alert, Platform, Image, KeyboardAvoidingView, Keyboard, ActivityIndicator, Animated,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -1036,7 +1035,7 @@ export default function BookingScreen() {
 
       <KeyboardAvoidingView
         style={s.keyboardAvoid}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
       <ScrollView
         style={s.scroll}

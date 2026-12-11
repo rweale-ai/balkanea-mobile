@@ -2,9 +2,9 @@ import React, {
   useState, useRef, useMemo, useCallback, useEffect,
 } from 'react'
 import {
-  View, Text, ScrollView, FlatList, TouchableOpacity, StyleSheet,
-  SafeAreaView, Animated, PanResponder, Platform, Image,
+  View, Text, ScrollView, FlatList, TouchableOpacity, StyleSheet, Animated, PanResponder, Platform, Image,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'

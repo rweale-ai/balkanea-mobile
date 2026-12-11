@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Animated, Dimensions, Modal, SafeAreaView, StyleSheet,
-  Text, TouchableOpacity, View,
+  Animated, Dimensions, Modal, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { Colors, Radius, Shadows, Spacing, Typography } from '../constants/theme'
 import { useLang } from '../lib/i18n'

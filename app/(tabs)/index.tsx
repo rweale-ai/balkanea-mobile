@@ -2,10 +2,9 @@ import React, {
   useState, useRef, useCallback, useEffect,
 } from 'react'
 import {
-  View, Text, TextInput, TouchableOpacity, FlatList,
-  StyleSheet, KeyboardAvoidingView, Platform, Animated,
-  SafeAreaView, Linking, Alert, Keyboard, ScrollView, Image,
+  View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, KeyboardAvoidingView, Platform, Animated, Linking, Alert, Keyboard, ScrollView, Image,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useRouter } from 'expo-router'
@@ -471,7 +470,7 @@ export default function SearchScreen() {
     <SafeAreaView style={s.safe}>
       <KeyboardAvoidingView
         style={s.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         keyboardVerticalOffset={0}
       >
         {/* Top bar */}
