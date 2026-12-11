@@ -264,7 +264,7 @@ RateHawk returns `ok`.
 | `3ds` | Final failure: void the hold | Same as `block` |
 | `soldout` | Final failure: void the hold | Same as `block` (verified with test case 6) |
 | `provider` | Final failure: void the hold | Same as `block` |
-| `book_limit` | Final failure: void the hold | Same as `block`. In the 2026-11-17 sandbox run it arrived 184 s after the successful `/booking/finish/`, inside the app's 225 s poll. Proposed production cut-off: **180 s** from the successful `/booking/finish/` response (recommendation 2026-12-11, **awaiting Ray's OK**). If the app is closed, the background job (note B) voids the hold |
+| `book_limit` | Final failure: void the hold | Same as `block`. In the 2026-11-17 sandbox run it arrived 184 s after the successful `/booking/finish/`, inside the app's 225 s poll. Production cut-off: **180 s** from the successful `/booking/finish/` response (confirmed by Ray 2026-12-11). If the app is closed, the background job (note B) voids the hold |
 | `not_allowed` | Final failure: void the hold | Same as `block` |
 | `booking_finish_did_not_succeed` | Final failure: void the hold | Same as `block` |
 
