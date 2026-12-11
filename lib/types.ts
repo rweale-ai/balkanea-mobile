@@ -111,6 +111,17 @@ export interface CancellationPolicy {
   free_cancellation_before: string | null
 }
 
+// The hotel's "important information" from RateHawk /hotel/info/ (via
+// Chat api/hotel-rooms.js): check-in/out times, the hotel's own notes
+// (plain text, English) and metapolicy_struct (deposits, extra fees, meals,
+// children, pets...). RateHawk requires showing it before booking.
+export interface HotelImportantInfo {
+  check_in_time: string | null
+  check_out_time: string | null
+  extra_info: string
+  policies: Record<string, any> | null
+}
+
 export interface RoomType {
   room_id: string
   name: string
@@ -144,6 +155,10 @@ export interface RoomType {
   // Taxes paid at the hotel, NOT in the price we charge (live RateHawk
   // rates only; Chat api/hotel-rooms.js). Whole stay, hotel's own currency.
   taxes_at_hotel?: { name: string; amount: number; currency: string }[]
+  // Live rooms: photos and amenities of the RateHawk room group matched by
+  // rg_ext (Chat api/hotel-rooms.js). [] when no group matches.
+  images?: string[]
+  room_amenities?: string[]
 }
 
 export interface Booking {
