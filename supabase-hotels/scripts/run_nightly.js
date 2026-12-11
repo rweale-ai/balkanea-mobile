@@ -1,4 +1,4 @@
-﻿// Nightly refresh of balkanea_hotels_poc_v2 from RateHawk production:
+// Nightly refresh of balkanea_hotels_poc_v2 from RateHawk production:
 //   1. hotel delta  -- run_incremental_with_tracking.js (skips itself if
 //      RateHawk hasn't published a new incremental file since the last run)
 //   2. ratings      -- import_hotel_ratings.js, all languages
