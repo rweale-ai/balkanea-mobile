@@ -11,7 +11,8 @@ import { useLang } from '../lib/i18n'
 import { getCurrency, formatPrice } from '../lib/currency'
 import type { CurrencyCode } from '../lib/locale'
 import { Colors, Spacing, Radius, Typography, Shadows, Gradients } from '../constants/theme'
-import type { Hotel, RoomType } from '../lib/types'
+import type { Hotel, RoomType, HotelImportantInfo } from '../lib/types'
+import ImportantInfo from '../components/ImportantInfo'
 import { validateRoomsConfig, roomChargeTotal, needsRoomDetailsForLiveRates } from '../lib/rooms-config'
 import { currentCancellationStatus, formatCancellationDate } from '../lib/cancellation'
 
@@ -60,6 +61,7 @@ export default function RoomSelectionScreen() {
 
   const [hotel, setHotel] = useState<Hotel | null>(null)
   const [hotelLoading, setHotelLoading] = useState(true)
+  const [importantInfo, setImportantInfo] = useState<HotelImportantInfo | null>(null)
   useEffect(() => {
     let cancelled = false
     if (!params.hotelId || !params.checkin || !params.checkout) {
@@ -89,8 +91,9 @@ export default function RoomSelectionScreen() {
       // would just be a second, redundant hotelpage call.
       if (h?.hasLiveRates && h.room_types.length === 0) {
         const selectedCurrency = params.currency || getCurrency()
-        const { roomTypes, currency: quotedCurrency } = await fetchRealRoomTypes(h.hotel_id, params.checkin, params.checkout, parseInt(params.adults || '2', 10), selectedCurrency, roomsConfig)
+        const { roomTypes, currency: quotedCurrency, importantInfo: info } = await fetchRealRoomTypes(h.hotel_id, params.checkin, params.checkout, parseInt(params.adults || '2', 10), selectedCurrency, roomsConfig)
         if (cancelled) return
+        setImportantInfo(info)
         // Empty means the real fetch failed or this hotel has no bookable
         // rates right now -- fall to the existing "not found" screen rather
         // than render a room list with nothing in it. currency is
@@ -259,6 +262,8 @@ export default function RoomSelectionScreen() {
           </View>
         )}
 
+        {importantInfo && <ImportantInfo info={importantInfo} />}
+
         {hotel.room_types.map(room => {
           const isRecommended = room.room_id === recommendedRoomId
           const cxStatus = room.cancellation_policy ? currentCancellationStatus(room.cancellation_policy) : null
@@ -291,7 +296,8 @@ export default function RoomSelectionScreen() {
                     <Text style={styles.rcName}>{room.name}</Text>
                     <Text style={styles.rcSpecs}>{room.beds} · {t.hotel.maxGuests.replace('{{count}}', String(room.max_guests))}</Text>
                   </View>
-                  <Image source={{ uri: hotel.images[0] }} style={styles.rcPhoto} resizeMode="cover" />
+                  {/* The room's own photo (rg_ext match), else the hotel's. */}
+                  <Image source={{ uri: room.images?.[0] || hotel.images[0] }} style={styles.rcPhoto} resizeMode="cover" />
                 </View>
 
                 <View style={styles.rcChips}>

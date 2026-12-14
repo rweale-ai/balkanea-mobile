@@ -1,4 +1,4 @@
-import type { Hotel, HotelSearchParams, RoomType, RoomGuestConfig } from './types'
+import type { Hotel, HotelSearchParams, RoomType, RoomGuestConfig, HotelImportantInfo } from './types'
 import { ratehawkHeaders, RATEHAWK_ENV } from './ratehawk-env'
 import { getResidency } from './residency'
 
@@ -270,7 +270,7 @@ export async function fetchRealRoomTypes(
   // prices ALL rooms in one rate and each returned room is tagged with
   // priced_for_rooms -- see roomChargeTotal() in lib/rooms-config.ts.
   roomsConfig?: RoomGuestConfig[],
-): Promise<{ roomTypes: RoomType[]; currency: string }> {
+): Promise<{ roomTypes: RoomType[]; currency: string; importantInfo: HotelImportantInfo | null }> {
   try {
     const res = await fetch(`${BACKEND_URL}/api/hotel-rooms`, {
       method: 'POST',
@@ -286,9 +286,10 @@ export async function fetchRealRoomTypes(
         ? roomTypes.map(rt => ({ ...rt, priced_for_rooms: data.priced_rooms }))
         : roomTypes,
       currency: data.currency || 'EUR',
+      importantInfo: data.important_info || null,
     }
   } catch {
-    return { roomTypes: [], currency: 'EUR' }
+    return { roomTypes: [], currency: 'EUR', importantInfo: null }
   }
 }
 
