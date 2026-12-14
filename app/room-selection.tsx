@@ -1,8 +1,8 @@
 import React, { useMemo, useState, useEffect } from 'react'
 import {
-  View, Text, ScrollView, Image, TouchableOpacity,
-  StyleSheet, SafeAreaView, Platform, ActivityIndicator, Alert,
+  View, Text, ScrollView, Image, TouchableOpacity, StyleSheet, Platform, ActivityIndicator, Alert,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -231,13 +231,13 @@ export default function RoomSelectionScreen() {
           <View style={styles.ctxPill}>
             <Ionicons name="calendar-outline" size={12} color={Colors.primary} />
             <Text style={styles.ctxPillText}>
-              {params.checkin} – {params.checkout} · {nights}{nights === 1 ? ' night' : ' nights'}
+              {params.checkin} – {params.checkout} · {nights} {t.bookingDetail.nights}
             </Text>
           </View>
           <View style={styles.ctxPill}>
             <Ionicons name="people-outline" size={12} color={Colors.primary} />
             <Text style={styles.ctxPillText}>
-              {params.adults || '2'} adults{parseInt(params.children || '0', 10) > 0 ? ` · ${params.children} children` : ''}{roomCount > 1 ? ` · ${roomCount} rooms` : ''}
+              {params.adults || '2'} {t.bookingDetail.adults}{parseInt(params.children || '0', 10) > 0 ? ` · ${params.children} ${t.bookingDetail.children}` : ''}{roomCount > 1 ? ` · ${roomCount} ${t.bookingDetail.rooms}` : ''}
             </Text>
           </View>
         </View>
@@ -271,7 +271,7 @@ export default function RoomSelectionScreen() {
               ? t.roomSelect.nonRefundable
               : cxStatus.isFreeRightNow
                 ? t.roomSelect.freeCancelUntil.replace('{{date}}', cxStatus.freeCancellationBefore ? formatCancellationDate(cxStatus.freeCancellationBefore) : '')
-                : t.roomSelect.cancellationPenalty.replace('{{amount}}', `${cxStatus.penaltyAmount != null ? Math.ceil(cxStatus.penaltyAmount) : ''}`)
+                : t.roomSelect.cancellationPenalty.replace('{{amount}}', cxStatus.penaltyAmount != null ? formatPrice(Math.ceil(cxStatus.penaltyAmount), activeCurrency) : '')
             : isFree
               ? t.roomSelect.freeCancelUntil.replace('{{date}}', room.cancellation.replace(/^Free cancellation until\s*/i, ''))
               : t.roomSelect.nonRefundable
@@ -297,7 +297,7 @@ export default function RoomSelectionScreen() {
                 <View style={styles.rcChips}>
                   <View style={styles.rcChip}>
                     <Ionicons name="restaurant-outline" size={11} color={Colors.primary} />
-                    <Text style={styles.rcChipText}>{room.meal_plan}</Text>
+                    <Text style={styles.rcChipText}>{room.meal_plan === 'Breakfast included' ? t.roomSelect.breakfastIncluded : room.meal_plan === 'Room only' ? t.roomSelect.roomOnly : room.meal_plan}</Text>
                   </View>
                 </View>
 

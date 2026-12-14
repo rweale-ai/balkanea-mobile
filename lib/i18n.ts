@@ -220,6 +220,13 @@ const en = {
     multiRoomSameType: 'You are booking {{count}} rooms. Choose one room type and it will be booked for all {{count}} rooms.',
     bookRooms: 'Book {{count}} rooms',
     totalForRooms: 'total for {{count}} rooms',
+    breakfastIncluded: 'Breakfast included',
+    roomOnly: 'Room only',
+  },
+  tabs: {
+    search: 'Search',
+    explore: 'Explore',
+    myBookings: 'My bookings',
   },
   explore: {
     title: 'Explore',
@@ -619,6 +626,13 @@ const mk: typeof en = {
     multiRoomSameType: 'Резервирате {{count}} соби. Изберете еден тип соба и тој ќе биде резервиран за сите {{count}} соби.',
     bookRooms: 'Резервирај {{count}} соби',
     totalForRooms: 'вкупно за {{count}} соби',
+    breakfastIncluded: 'Вклучен појадок',
+    roomOnly: 'Само ноќевање',
+  },
+  tabs: {
+    search: 'Пребарај',
+    explore: 'Истражи',
+    myBookings: 'Мои резервации',
   },
   explore: {
     title: 'Истражи',

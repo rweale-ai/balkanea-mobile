@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import {
-  View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView,
+  View, Text, FlatList, TouchableOpacity, StyleSheet,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { getBookings, subscribeToBookings } from '../lib/bookings-store'
