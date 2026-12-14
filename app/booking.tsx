@@ -1512,9 +1512,12 @@ const s = StyleSheet.create({
   summaryRoom: { ...Typography.caption, color: Colors.textSecondary, marginTop: 2 },
   summaryDates: { ...Typography.caption, color: Colors.textSecondary, marginTop: 2 },
   summaryGuests: { ...Typography.caption, color: Colors.textSecondary, marginTop: 2 },
-  summaryPriceCol: { alignItems: 'flex-end', flexShrink: 0 },
+  // Capped and allowed to wrap: with flexShrink 0 the Macedonian
+  // "+ даноци што се плаќаат во хотелот" claimed the whole row on Android
+  // and squeezed summaryInfo to one character wide (Iva, 2026-12-12).
+  summaryPriceCol: { alignItems: 'flex-end', flexShrink: 1, maxWidth: '38%' },
   summaryPrice: { ...Typography.h2, color: Colors.primary },
-  summaryTaxes: { ...Typography.caption, color: Colors.textLight, fontSize: 10, marginTop: 2 },
+  summaryTaxes: { ...Typography.caption, color: Colors.textLight, fontSize: 10, marginTop: 2, textAlign: 'right' },
   hotelTaxesNote: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.xs, marginHorizontal: Spacing.md, marginTop: -Spacing.xs, marginBottom: Spacing.sm },
   hotelTaxesText: { ...Typography.caption, color: Colors.textLight, flex: 1 },
 

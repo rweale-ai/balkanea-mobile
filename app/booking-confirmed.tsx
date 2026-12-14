@@ -118,7 +118,7 @@ export default function BookingConfirmedScreen() {
           <View style={styles.summaryRow}>
             <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
             <Text style={styles.summaryText}>
-              {booking.checkin} to {booking.checkout}
+              {booking.checkin} → {booking.checkout}
             </Text>
           </View>
 
