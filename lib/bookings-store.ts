@@ -294,7 +294,11 @@ export async function cancelBooking(id: string): Promise<CancelResult> {
     if (!result.ok) return { ok: false, reason: 'failed' }
   }
 
-  booking.status = 'cancelled'
+  // Replaced, not mutated: booking-detail holds this object in state, and
+  // setBooking(sameObject) is a no-op, so the screen never showed the
+  // cancellation (Ray, 2026-12-15). updateBookingStatus still mutates on
+  // purpose -- booking.tsx reads payment_reference back off its own ref.
+  cache = cache.map(b => (b.id === id ? { ...b, status: 'cancelled' as const } : b))
   notify()
   cancelBookingNotifications(id)
 

@@ -143,7 +143,9 @@ export default function BookingDetailScreen() {
             } else if (booking.ratehawk_order_id) {
               // Cancelled at the hotel; the card refund is handled by Balkanea
               // (ops refund queue) -- no amount promised here.
-              Alert.alert(t.bookingDetail.cancelBooking, t.bookingDetail.cancelledRefundNote)
+              Alert.alert(t.bookingDetail.cancelBooking, t.bookingDetail.cancelledRefundNote, [
+                { text: 'OK', onPress: () => router.back() },
+              ])
             }
           },
         },
